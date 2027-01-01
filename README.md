@@ -16,6 +16,7 @@ cat > main.c <<'EOF'
 #include <stdlib.h>
 #include <ctype.h>
 #include <string.h>
+#include <math.h>
 
 void spaces(char **p) {
     while (isspace((unsigned char)**p)) (*p)++;
@@ -48,6 +49,35 @@ double number(char **p, int *error) {
 
         (*p)++;
         return result;
+    }
+
+    // SQRT SUPPORT
+    if (strncmp(*p, "sqrt", 4) == 0) {
+        *p += 4;
+        spaces(p);
+
+        if (**p != '(') {
+            *error = 1;
+            return 0;
+        }
+
+        (*p)++;
+        double value = expression(p, error);
+        spaces(p);
+
+        if (**p != ')') {
+            *error = 1;
+            return 0;
+        }
+
+        (*p)++;
+
+        if (value < 0) {
+            *error = 1;
+            return 0;
+        }
+
+        return sqrt(value);
     }
 
     char *end;
